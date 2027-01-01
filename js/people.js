@@ -90,7 +90,7 @@ export function peopleApi(sb) {
     },
     async upload(blob) {
       const path = `${crypto.randomUUID ? crypto.randomUUID() : Date.now()}.jpg`;
-      const { error } = await sb.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+      const { error } = await sb.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: 'image/jpeg', cacheControl: '3600' });
       if (error) throw friendly(error);
       return sb.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
     },
