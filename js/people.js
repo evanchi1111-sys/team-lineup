@@ -4,6 +4,8 @@
 const escape = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 export const TITLE_SUGGESTIONS = ['選手', '種子選手', '隊長', '教練', '領隊', '裁判'];
+import { signPhotos, photoSrc } from './access.js?v=20270101a';
+
 export const PHOTO_BUCKET = 'people-photos';
 
 // ---------------------------------------------------------------- 頭像與標籤
@@ -15,7 +17,8 @@ const avatarColor = (name) => AVATAR_COLORS[[...String(name)].reduce((s, c) => s
 // person = { name, photo_url }。有照片顯示照片，沒有就顯示姓名最後兩個字
 export function avatar(person, size = 'sm') {
   if (!person || !person.name) return `<span class="av ${size}" aria-hidden="true">?</span>`;
-  if (person.photo_url) return `<span class="av ${size}"><img src="${escape(person.photo_url)}" alt="" loading="lazy"></span>`;
+  const src = photoSrc(person.photo_url); // 照片空間不公開，要換成臨時網址
+  if (src) return `<span class="av ${size}"><img src="${escape(src)}" alt="" loading="lazy"></span>`;
   const [bg, fg] = avatarColor(person.name);
   return `<span class="av ${size}" style="background:${bg};color:${fg}" aria-hidden="true">${escape([...person.name].slice(-2).join(''))}</span>`;
 }
@@ -71,6 +74,7 @@ export function peopleApi(sb) {
     async load() {
       const { data, error } = await sb.from('people').select('*');
       if (error) return {};
+      await signPhotos(data.map((p) => p.photo_url));
       return Object.fromEntries(data.map((p) => [p.name, p]));
     },
     async remove(name) {

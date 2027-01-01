@@ -1,9 +1,9 @@
 import { ORGANIZER_EMAIL } from './config.js';
-import { createBackend, isConfigured, DEFAULT_SETTINGS } from './backend.js?v=20261030h';
+import { createBackend, isConfigured, DEFAULT_SETTINGS } from './backend.js?v=20270101a';
 import { loadDesk, syncDesk, fillTables, assign as deskAssign, release as deskRelease, renderDesk } from './desk.js?v=20261103d';
 import { SYSTEMS, systemOf, gamesToWin, minPlayersFor, validateLineup, gameWinner, isStandardGame, pointResult, matchResult, roundRobin, computeStandings } from './rules.js?v=20261030i';
 import { exportExcel, lineReport } from './export.js?v=20261030i';
-import { avatar, titleChip, profileOf, openPeoplePicker, resultsHtml, PLACE_LABEL, openSaveResultsDialog, staleSaved, staleNoteHtml, savedBatch, lockedNoteHtml } from './people.js?v=20261103a';
+import { avatar, titleChip, profileOf, openPeoplePicker, resultsHtml, PLACE_LABEL, openSaveResultsDialog, staleSaved, staleNoteHtml, savedBatch, lockedNoteHtml } from './people.js?v=20270101a';
 
 const VIEWS = { board: '對戰看板', players: '參賽選手', team: '各隊排點', admin: '主辦管理' };
 const ADMIN_TABS = { matches: '對戰與比分', desk: '記分台', teams: '隊伍與選手', settings: '設定與匯出' };
@@ -161,7 +161,7 @@ app.addEventListener('focusout', () => {
 // 網站標題前面固定加上公司名；主辦若已在標題開頭寫了「中龍鋼鐵」，會換成統一的名稱，不重複
 const siteTitle = () => `中龍鋼鐵桌球社 ${state.settings.title.replace(/^中龍鋼鐵(桌球社)?\s*/, '').replace(/^桌球\s*/, '')}`;
 
-// 英雄榜（公開頁面，所有人都能看）：正式環境在選手資料庫網站底下；本機測試連到 8769 埠
+// 英雄榜（有專屬連結就能看）：正式環境在選手資料庫網站底下；本機測試連到 8769 埠
 const hallHref = () => (['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://localhost:8769/hall.html' : '/players/hall.html') + (demo ? '?demo' : '');
 
 function renderHeader() {

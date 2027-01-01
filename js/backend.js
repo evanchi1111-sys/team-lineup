@@ -1,5 +1,6 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY, ORGANIZER_EMAIL } from './config.js';
-import { peopleApi, demoPeopleApi, resultsApi, demoResultsApi, archiveApi, demoArchiveApi } from './people.js?v=20261103a';
+import { peopleApi, demoPeopleApi, resultsApi, demoResultsApi, archiveApi, demoArchiveApi } from './people.js?v=20270101a';
+import { openAccess, checkAccess, subscribeChanges } from './access.js?v=20270101a';
 import { validateLineup, minPlayersFor, systemOf } from './rules.js';
 
 export const DEFAULT_SETTINGS = { id: 1, title: '桌球團體賽排點系統', match_system: 5, games_per_point: 5, min_players_3: 6, min_players_5: 7 };
@@ -28,7 +29,7 @@ function friendlyError(error) {
 
 async function createSupabaseBackend() {
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const sb = await openAccess(createClient, SUPABASE_URL, SUPABASE_ANON_KEY);
   const people = peopleApi(sb);
   const results = resultsApi(sb);
   const archive = archiveApi(sb);
@@ -61,6 +62,7 @@ async function createSupabaseBackend() {
         sb.rpc('tl_public_lineups'),
         people.load(),
         results.load(),
+        checkAccess(),
       ]);
       return {
         settings: check(settings) || { ...DEFAULT_SETTINGS },
@@ -72,14 +74,7 @@ async function createSupabaseBackend() {
         results: resultsMap,
       };
     },
-    subscribe(onChange, onStatus = () => {}) {
-      const channel = sb.channel('team-lineup');
-      for (const table of ['tl_settings', 'tl_teams', 'tl_players', 'tl_matches', 'people']) {
-        channel.on('postgres_changes', { event: '*', schema: 'public', table }, onChange);
-      }
-      channel.subscribe((status) => onStatus(status));
-      return () => sb.removeChannel(channel);
-    },
+    subscribe: (onChange, onStatus) => subscribeChanges(['tl_settings', 'tl_teams', 'tl_players', 'tl_matches', 'people'], onChange, onStatus),
 
     // ----- 主辦帳號 -----
     async getUser() {

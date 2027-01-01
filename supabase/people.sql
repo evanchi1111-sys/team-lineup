@@ -101,3 +101,12 @@ begin
     alter publication supabase_realtime add table public.results;
   end if;
 end $$;
+
+-- ---------- 已啟用專屬連結時，重新關閉公開讀取 ----------
+-- 上面會重建公開讀取的規則；如果已經執行過 view-key-2-close.sql，這裡會再關一次，避免不小心重新公開。
+do $$
+begin
+  if to_regprocedure('public.tt__close_public()') is not null then
+    if (select enforced from public.tt_view_key where id = 1) then perform public.tt__close_public(); end if;
+  end if;
+end $$;

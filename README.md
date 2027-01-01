@@ -55,6 +55,14 @@
 | `js/export.js` | 匯出 Excel、LINE 戰報 |
 | `supabase/setup.sql` | 資料表、安全規則、驗證函式、即時同步 |
 
+## 專屬連結（只給同事看）
+
+單打賽、雙打賽、團體賽、選手資料庫、英雄榜共用一條專屬連結（網址後面有 `#k=密鑰`）。沒有密鑰的人讀不到選手、比分與照片。
+
+- **分享**：主辦登入後，按最上方導覽列的「🔗 分享連結」。連結外流時，在同一個視窗按「更換連結」。
+- **程式**：`js/access.js`（四個網站放同一份檔案，要改請一起改）。
+- **資料庫**：SQL 放在 [players](https://github.com/evanchi1111-sys/players) 的 `supabase/`。先執行 `view-key-1-add.sql`（只新增），新版網站上線、同事都換成新連結後，再執行 `view-key-2-close.sql` 關閉公開讀取；要恢復公開請執行 `view-key-rollback.sql`。
+
 ## 桌球賽事系列
 同一個 Supabase 專案可共用，各系統資料表前綴不同。
 
