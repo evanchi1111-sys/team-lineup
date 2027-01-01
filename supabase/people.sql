@@ -41,8 +41,8 @@ insert into storage.buckets (id, name, public) values ('people-photos', 'people-
 on conflict (id) do nothing;
 
 drop policy if exists "people photos public read" on storage.objects;
-create policy "people photos public read" on storage.objects
-  for select using (bucket_id = 'people-photos');
+-- 不建立公開 SELECT 規則：空間是公開的，用網址就能顯示照片；
+-- 加上這條反而會讓外人列出全部檔案。
 drop policy if exists "people photos organizer write" on storage.objects;
 create policy "people photos organizer write" on storage.objects
   for all to authenticated
